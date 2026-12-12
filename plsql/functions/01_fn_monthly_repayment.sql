@@ -1,0 +1,65 @@
+
+-- Student Name: KEZA Christa Clea
+-- Student ID: 29570
+-- Group: B
+-- Project: Loan Management System
+-- File: 01_fn_monthly_repayment.sql
+-- Purpose: Calculate the estimated monthly loan repayment.
+
+CREATE OR REPLACE FUNCTION FN_MONTHLY_REPAYMENT (
+    P_PRINCIPAL IN LOAN_APPLICATION.REQUESTED_AMOUNT%TYPE,
+    P_ANNUAL_RATE_PCT IN LOAN_PRODUCT.BASE_RATE_PCT%TYPE,
+    P_TERM_MONTHS IN LOAN_APPLICATION.TERM_MONTHS%TYPE
+)
+RETURN NUMBER
+IS
+    V_MONTHLY_RATE NUMBER;
+    V_MONTHLY_PAYMENT NUMBER;
+
+    E_INVALID_PRINCIPAL EXCEPTION;
+    E_INVALID_RATE EXCEPTION;
+    E_INVALID_TERM EXCEPTION;
+
+BEGIN
+    IF P_PRINCIPAL <= 0 THEN
+        RAISE E_INVALID_PRINCIPAL;
+    END IF;
+
+    IF P_ANNUAL_RATE_PCT < 0 THEN
+        RAISE E_INVALID_RATE;
+    END IF;
+
+    IF P_TERM_MONTHS <= 0 THEN
+        RAISE E_INVALID_TERM;
+    END IF;
+
+    V_MONTHLY_RATE := P_ANNUAL_RATE_PCT / 1200;
+
+    IF V_MONTHLY_RATE = 0 THEN
+        V_MONTHLY_PAYMENT :=
+            P_PRINCIPAL / P_TERM_MONTHS;
+    ELSE
+        V_MONTHLY_PAYMENT :=
+            P_PRINCIPAL * V_MONTHLY_RATE /
+            (1 - POWER(1 + V_MONTHLY_RATE, -P_TERM_MONTHS));
+    END IF;
+
+    RETURN ROUND(V_MONTHLY_PAYMENT, 2);
+
+EXCEPTION
+    WHEN E_INVALID_PRINCIPAL THEN
+        RAISE_APPLICATION_ERROR(-20040,
+            'Loan principal must be greater than zero.');
+
+    WHEN E_INVALID_RATE THEN
+        RAISE_APPLICATION_ERROR(-20041,
+            'Annual interest rate cannot be negative.');
+
+    WHEN E_INVALID_TERM THEN
+        RAISE_APPLICATION_ERROR(-20042,
+            'Loan term must be greater than zero.');
+
+    WHEN OTHERS THEN
+        RAISE;
+END;
+/

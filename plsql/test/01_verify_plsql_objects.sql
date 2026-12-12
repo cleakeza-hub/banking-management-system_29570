@@ -1,0 +1,23 @@
+-- Student Name: KEZA Christa Clea
+-- Student ID: 29570
+-- Group: B
+-- Project: Loan Management System
+-- Script: 01_verify_plsql_objects.sql
+-- Purpose: Verify PL/SQL object compilation.
+
+SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS PDB_NAME
+FROM DUAL;
+
+SELECT OBJECT_NAME, OBJECT_TYPE, STATUS
+FROM USER_OBJECTS
+WHERE OBJECT_TYPE IN (
+    'PROCEDURE',
+    'FUNCTION',
+    'PACKAGE',
+    'PACKAGE BODY'
+)
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+SELECT NAME, TYPE, LINE, POSITION, TEXT
+FROM USER_ERRORS
+ORDER BY NAME, SEQUENCE;
