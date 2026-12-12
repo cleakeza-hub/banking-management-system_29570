@@ -1,0 +1,37 @@
+-- Name: KEZA Christa Clea
+-- Student ID: 29570
+-- Group: B
+-- Project: Loan Management System
+-- Phase VI: Test Evidence
+
+SHOW CON_NAME;
+
+-- Test 1: Sunday should be unrestricted
+SELECT FN_IS_RESTRICTED_DAY(DATE '2026-12-13') AS SUNDAY_RESULT
+FROM DUAL;
+
+-- Test 2: Monday should be restricted
+SELECT FN_IS_RESTRICTED_DAY(DATE '2026-12-14') AS MONDAY_RESULT
+FROM DUAL;
+
+-- Test 3: Check current date
+SELECT
+    TO_CHAR(SYSDATE, 'DD-MON-YYYY DAY') AS TEST_DATE,
+    FN_IS_RESTRICTED_DAY(SYSDATE) AS RESTRICTION_RESULT
+FROM DUAL;
+
+-- Test 4: Enabled triggers
+SELECT TRIGGER_NAME, TABLE_NAME, STATUS
+FROM USER_TRIGGERS
+ORDER BY TRIGGER_NAME;
+
+-- Test 5: Audit results
+SELECT RESULT, COUNT(*) AS TOTAL
+FROM AUDIT_LOG
+GROUP BY RESULT
+ORDER BY RESULT;
+
+-- Test 6: Invalid database objects
+SELECT OBJECT_NAME, OBJECT_TYPE, STATUS
+FROM USER_OBJECTS
+WHERE STATUS = 'INVALID';

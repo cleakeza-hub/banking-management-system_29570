@@ -1,0 +1,34 @@
+-- Name: KEZA Christa Clea
+-- Student ID: 29570
+-- Group: B
+-- Project: Loan Management System
+-- Phase VI: Restricted Day Function
+
+CREATE OR REPLACE FUNCTION FN_IS_RESTRICTED_DAY (
+    P_DATE IN DATE DEFAULT SYSDATE
+)
+RETURN VARCHAR2
+IS
+    V_DAY VARCHAR2(3);
+    V_HOLIDAY_COUNT NUMBER;
+BEGIN
+    V_DAY := UPPER(
+        TO_CHAR(P_DATE, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH')
+    );
+
+    IF V_DAY IN ('MON', 'TUE', 'WED', 'THU', 'FRI') THEN
+        RETURN 'Y';
+    END IF;
+
+    SELECT COUNT(*)
+    INTO V_HOLIDAY_COUNT
+    FROM HOLIDAYS
+    WHERE TRUNC(HOLIDAY_DATE) = TRUNC(P_DATE);
+
+    IF V_HOLIDAY_COUNT > 0 THEN
+        RETURN 'Y';
+    END IF;
+
+    RETURN 'N';
+END;
+/
