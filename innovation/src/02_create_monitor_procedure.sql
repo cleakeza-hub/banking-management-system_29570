@@ -1,0 +1,23 @@
+﻿-- Phase VII: Monitor pending loan applications older than 30 days
+-- KEZA Christa Clea | Student ID: 29570 | Group B
+CREATE OR REPLACE PROCEDURE PR_MONITOR_PENDING_LOANS
+IS
+BEGIN
+    INSERT INTO LOAN_MONITOR_ALERTS (
+        APPLICATION_ID, APP_DATE, DAYS_PENDING, ALERT_MESSAGE
+    )
+    SELECT
+        APPLICATION_ID,
+        APP_DATE,
+        TRUNC(SYSDATE) - TRUNC(APP_DATE),
+        'Pending loan application requires staff review.'
+    FROM LOAN_APPLICATION
+    WHERE STATUS_ID = 1
+      AND APP_DATE <= TRUNC(SYSDATE) - 30
+      AND NOT EXISTS (
+          SELECT 1 FROM LOAN_MONITOR_ALERTS A
+          WHERE A.APPLICATION_ID = LOAN_APPLICATION.APPLICATION_ID
+      );
+    COMMIT;
+END;
+/
