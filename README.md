@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+ HEAD
 BANKING MANAGEMENT SYSTEM
 Group B – Oracle Database Project
 
